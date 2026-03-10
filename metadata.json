@@ -1,0 +1,5 @@
+{
+  "name": "SST 360",
+  "description": "Sistema de Gestão de Segurança do Trabalho com APR, Checklist, DDS e PGR.",
+  "requestFramePermissions": ["camera"]
+}

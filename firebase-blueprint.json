@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "Funcionario": {
+      "title": "Funcionario",
+      "description": "Employee record",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "cpf": { "type": "string" },
+        "funcao": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["nome", "cpf", "funcao", "uid"]
+    },
+    "EPI": {
+      "title": "EPI",
+      "description": "Personal Protective Equipment",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "ca": { "type": "string" },
+        "validade_ca": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["nome", "ca", "validade_ca", "uid"]
+    },
+    "APR": {
+      "title": "APR",
+      "description": "Preliminary Risk Analysis",
+      "type": "object",
+      "properties": {
+        "local": { "type": "string" },
+        "atividade": { "type": "string" },
+        "riscos": { "type": "string" },
+        "foto_url": { "type": "string" },
+        "data": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["local", "atividade", "riscos", "data", "uid"]
+    },
+    "Inspecao": {
+      "title": "Inspecao",
+      "description": "Equipment Inspection",
+      "type": "object",
+      "properties": {
+        "equipamento": { "type": "string" },
+        "inspetor": { "type": "string" },
+        "data": { "type": "string" },
+        "itens": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["equipamento", "inspetor", "data", "uid"]
+    },
+    "DDS": {
+      "title": "DDS",
+      "description": "Daily Safety Dialogue",
+      "type": "object",
+      "properties": {
+        "tema": { "type": "string" },
+        "data": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["tema", "data", "uid"]
+    },
+    "AssinaturaDDS": {
+      "title": "AssinaturaDDS",
+      "description": "DDS Signature",
+      "type": "object",
+      "properties": {
+        "id_dds": { "type": "string" },
+        "id_funcionario": { "type": "string" },
+        "assinatura_base64": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["id_dds", "id_funcionario", "assinatura_base64", "uid"]
+    },
+    "PGRRisco": {
+      "title": "PGRRisco",
+      "description": "Risk Management Program",
+      "type": "object",
+      "properties": {
+        "setor": { "type": "string" },
+        "perigo": { "type": "string" },
+        "probabilidade": { "type": "number" },
+        "severidade": { "type": "number" },
+        "nivel_risco": { "type": "number" },
+        "status_acao": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["setor", "perigo", "probabilidade", "severidade", "nivel_risco", "status_acao", "uid"]
+    },
+    "FDSProduto": {
+      "title": "FDSProduto",
+      "description": "Safety Data Sheet",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "perigos": { "type": "string" },
+        "epi_obrigatorio": { "type": "string" },
+        "primeiros_socorros": { "type": "string" },
+        "foto_rotulo_url": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["nome", "perigos", "epi_obrigatorio", "primeiros_socorros", "uid"]
+    },
+    "Foto": {
+      "title": "Foto",
+      "description": "Photo Record",
+      "type": "object",
+      "properties": {
+        "descricao": { "type": "string" },
+        "foto_base64": { "type": "string" },
+        "data": { "type": "string" },
+        "uid": { "type": "string", "description": "Owner UID" }
+      },
+      "required": ["descricao", "foto_base64", "data", "uid"]
+    }
+  },
+  "firestore": {
+    "/funcionarios/{docId}": {
+      "schema": { "$ref": "#/entities/Funcionario" },
+      "description": "Employees"
+    },
+    "/epis/{docId}": {
+      "schema": { "$ref": "#/entities/EPI" },
+      "description": "EPIs"
+    },
+    "/aprs/{docId}": {
+      "schema": { "$ref": "#/entities/APR" },
+      "description": "APRs"
+    },
+    "/inspecoes/{docId}": {
+      "schema": { "$ref": "#/entities/Inspecao" },
+      "description": "Inspections"
+    },
+    "/dds/{docId}": {
+      "schema": { "$ref": "#/entities/DDS" },
+      "description": "DDS"
+    },
+    "/assinaturas_dds/{docId}": {
+      "schema": { "$ref": "#/entities/AssinaturaDDS" },
+      "description": "DDS Signatures"
+    },
+    "/pgr_riscos/{docId}": {
+      "schema": { "$ref": "#/entities/PGRRisco" },
+      "description": "PGR Risks"
+    },
+    "/fds_produtos/{docId}": {
+      "schema": { "$ref": "#/entities/FDSProduto" },
+      "description": "FDS Products"
+    },
+    "/fotos/{docId}": {
+      "schema": { "$ref": "#/entities/Foto" },
+      "description": "Photos"
+    }
+  }
+}

@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+
+    // Domain Validators
+    function isValidFuncionario(data) {
+      return data.keys().hasAll(['nome', 'cpf', 'funcao', 'uid']) &&
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100 &&
+             data.cpf is string && data.cpf.size() > 0 && data.cpf.size() < 20 &&
+             data.funcao is string && data.funcao.size() > 0 && data.funcao.size() < 100 &&
+             data.uid is string;
+    }
+
+    function isValidEPI(data) {
+      return data.keys().hasAll(['nome', 'ca', 'validade_ca', 'uid']) &&
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100 &&
+             data.ca is string && data.ca.size() > 0 && data.ca.size() < 50 &&
+             data.validade_ca is string && data.validade_ca.size() > 0 && data.validade_ca.size() < 50 &&
+             data.uid is string;
+    }
+
+    function isValidAPR(data) {
+      return data.keys().hasAll(['local', 'atividade', 'riscos', 'data', 'uid']) &&
+             data.local is string && data.local.size() > 0 && data.local.size() < 200 &&
+             data.atividade is string && data.atividade.size() > 0 && data.atividade.size() < 200 &&
+             data.riscos is string && data.riscos.size() > 0 && data.riscos.size() < 1000 &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 50 &&
+             data.uid is string;
+    }
+
+    function isValidInspecao(data) {
+      return data.keys().hasAll(['equipamento', 'inspetor', 'data', 'uid']) &&
+             data.equipamento is string && data.equipamento.size() > 0 && data.equipamento.size() < 100 &&
+             data.inspetor is string && data.inspetor.size() > 0 && data.inspetor.size() < 100 &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 50 &&
+             data.uid is string;
+    }
+
+    function isValidDDS(data) {
+      return data.keys().hasAll(['tema', 'data', 'uid']) &&
+             data.tema is string && data.tema.size() > 0 && data.tema.size() < 200 &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 50 &&
+             data.uid is string;
+    }
+
+    function isValidAssinaturaDDS(data) {
+      return data.keys().hasAll(['id_dds', 'id_funcionario', 'assinatura_base64', 'uid']) &&
+             data.id_dds is string && data.id_dds.size() > 0 && data.id_dds.size() < 100 &&
+             data.id_funcionario is string && data.id_funcionario.size() > 0 && data.id_funcionario.size() < 100 &&
+             data.assinatura_base64 is string && data.assinatura_base64.size() > 0 && data.assinatura_base64.size() < 1000000 &&
+             data.uid is string;
+    }
+
+    function isValidPGRRisco(data) {
+      return data.keys().hasAll(['setor', 'perigo', 'probabilidade', 'severidade', 'nivel_risco', 'status_acao', 'uid']) &&
+             data.setor is string && data.setor.size() > 0 && data.setor.size() < 100 &&
+             data.perigo is string && data.perigo.size() > 0 && data.perigo.size() < 200 &&
+             data.probabilidade is number &&
+             data.severidade is number &&
+             data.nivel_risco is number &&
+             data.status_acao is string && data.status_acao.size() > 0 && data.status_acao.size() < 50 &&
+             data.uid is string;
+    }
+
+    function isValidFDSProduto(data) {
+      return data.keys().hasAll(['nome', 'perigos', 'epi_obrigatorio', 'primeiros_socorros', 'uid']) &&
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 200 &&
+             data.perigos is string && data.perigos.size() > 0 && data.perigos.size() < 1000 &&
+             data.epi_obrigatorio is string && data.epi_obrigatorio.size() > 0 && data.epi_obrigatorio.size() < 500 &&
+             data.primeiros_socorros is string && data.primeiros_socorros.size() > 0 && data.primeiros_socorros.size() < 1000 &&
+             data.uid is string;
+    }
+
+    function isValidFoto(data) {
+      return data.keys().hasAll(['descricao', 'foto_base64', 'data', 'uid']) &&
+             data.descricao is string && data.descricao.size() > 0 && data.descricao.size() < 500 &&
+             data.foto_base64 is string && data.foto_base64.size() > 0 && data.foto_base64.size() < 2000000 &&
+             data.data is string && data.data.size() > 0 && data.data.size() < 50 &&
+             data.uid is string;
+    }
+
+    // Rules
+    match /funcionarios/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidFuncionario(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFuncionario(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /epis/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidEPI(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidEPI(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /aprs/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidAPR(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidAPR(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /inspecoes/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidInspecao(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidInspecao(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /dds/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidDDS(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidDDS(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /assinaturas_dds/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidAssinaturaDDS(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidAssinaturaDDS(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /pgr_riscos/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidPGRRisco(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidPGRRisco(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /fds_produtos/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidFDSProduto(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFDSProduto(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /fotos/{docId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && isValidFoto(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidFoto(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+  }
+}

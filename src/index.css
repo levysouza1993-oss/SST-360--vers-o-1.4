@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sst-blue: #00509d;
+  --color-sst-cyan: #00a859;
+  --color-sst-green: #00a859;
+  --color-sst-red: #e60012;
+  
+  /* Light Theme (Bank Style) */
+  --color-light-bg: #f5f5f5;
+  --color-light-card: #ffffff;
+  --color-light-primary: #00a859;
+  --color-light-secondary: #00509d;
+  
+  /* Dark Theme (Space Style - Based on image.png) */
+  --color-dark-bg: #0a0a0a;
+  --color-dark-card: #1a1a1a;
+  --color-dark-primary: #00a859;
+  --color-dark-secondary: #00509d;
+  --color-dark-accent: #2a2a2a;
+}
+
+@layer base {
+  .theme-light {
+    background-color: var(--color-light-bg);
+    color: #1e293b;
+  }
+  
+  .theme-dark {
+    background-color: var(--color-dark-bg);
+    color: #f8fafc;
+  }
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass {
+  background: rgba(15, 23, 42, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
